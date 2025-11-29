@@ -1,0 +1,104 @@
+#include<stdio.h>
+#include<stdlib.h>
+typedef struct  Tree{
+    char data;
+    struct Tree *left;
+    struct Tree * right;
+}TreeNode;
+
+typedef struct queue
+{
+    TreeNode* node;
+    struct queue* next;
+}queueNode;
+typedef struct Queue
+{
+    queueNode* front;
+    queueNode* rear;
+}queue;
+queue *initqueue()
+{
+    queue * Q= (queue*)malloc(sizeof(queue));
+    Q->front = NULL;
+    Q->rear = NULL;
+    return Q;
+}
+int empty(queue *Q)
+{
+    if (Q->front == NULL)
+    {
+        return 1;
+    }
+    return 0;
+}
+void inqueue(TreeNode* no,queue* Q)
+{
+    queueNode * Node = (queueNode*)malloc(sizeof(queueNode));
+    Node->node = no;
+    Node->next = NULL;
+    if (Q->front == NULL)
+    {
+        Q->rear = Node;
+        Q->front = Node;
+        return ;
+    }
+    Q->rear->next = Node;
+    Q->rear = Node;
+}
+TreeNode * dequeue(queue* Q)
+{
+    if (empty(Q))
+    {
+        return NULL;
+    }
+    queueNode* temp = Q->front;
+    Q->front = temp->next;
+    TreeNode* res = temp->node;
+    if (Q->front == NULL)
+    {
+        Q->rear =  NULL;
+    }
+    free(temp);
+    return res;
+
+}
+TreeNode* buildTree(char seq[],int size)
+{
+    if (size == 0)
+    {
+        return NULL;
+    }
+    queue *Q = initqueue();
+    TreeNode* root = (TreeNode*)malloc(sizeof(TreeNode));
+    root->data = seq[0];
+    root->left =NULL;
+    root->right = NULL;
+    inqueue(root,Q);
+    int index = 1;
+    while (!empty(Q) && index<size)
+    {
+        TreeNode * curr = dequeue(Q);
+        char leftdata = seq[index++];
+        if (leftdata != '#')
+        {
+            TreeNode * leftNode = (TreeNode*)malloc(sizeof(TreeNode));
+            leftNode->data = leftdata;
+            leftNode->left = NULL;
+            leftNode->right = NULL;
+            curr->left = leftNode;
+            inqueue(leftNode,Q);
+        }
+        if (index>= size) break;
+        char rightdata = seq[index++];
+        if (rightdata != '#')
+        {
+            TreeNode * rightNode = (TreeNode*)malloc(sizeof(TreeNode));
+            rightNode->data = rightdata;
+            rightNode->left = NULL;
+            rightNode->right = NULL;
+            curr->right = rightNode;
+            inqueue(rightNode,Q);
+        }
+    }
+    return root;
+}
